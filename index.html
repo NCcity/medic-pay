@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trip medic pay</title>
+<meta name="description" content="Log your trips as a trip medic and see your pay, deductions and net for each month.">
+<meta name="theme-color" content="#0b5d63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Medic pay">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#14161a;--mute:#59616a;--rule:#dde1e4;--teal:#0b5d63;--band:#0b5d63;--soft:#eef4f4;--bad:#a3261c;--note:#fff1bf;--onteal:#ffffff;
+--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1416;--ink:#e6edef;--mute:#98a7ae;--rule:#24333b;--teal:#5ab8be;--band:#0e3b40;--soft:#121f24;--bad:#f39184;--note:#3a3110;--onteal:#06181a}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.fig{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,32px);margin-bottom:16px}
+h3{font-size:20px;margin:26px 0 6px}
+p{margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+.mute{color:var(--mute)}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);padding:0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,textarea{width:100%;min-height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:8px 12px;-webkit-appearance:none;appearance:none}
+input[type=date]{display:block}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-bottom:4px}
+.pri{background:var(--teal);border-color:var(--teal);color:var(--onteal);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;min-height:52px;padding:max(10px,env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 8px max(5vw,16px,env(safe-area-inset-left,0px));background:var(--band);color:#fff;border-bottom:1px solid rgba(255,255,255,.18)}
+.top h1{font-size:22px;flex:1}
+.hero{background:var(--band);color:#fff}
+.hgrid{display:grid;gap:26px}
+@media(min-width:780px){.hgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end}}
+.mnav{display:flex;align-items:center;gap:6px}
+.mnav button{background:transparent;border-color:rgba(255,255,255,.4);color:#fff;width:44px;padding:0;font-size:22px;line-height:1}
+.mnav span{font-weight:600;font-size:18px;min-width:9.5em;text-align:center}
+.k{margin:22px 0 6px;font-size:15px;opacity:.85}
+.big{font-size:clamp(52px,13vw,88px);font-variant-numeric:tabular-nums}
+.hrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;font-size:15px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600}
+.pill.ok{background:#fff;color:#0b5d63}
+.pill.off{background:#ffd9d4;color:#7d1d14}
+.add{margin-top:22px;background:#fff;color:#0b5d63;border-color:#fff;font-weight:700;width:100%;max-width:340px;min-height:52px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.3)}
+.stats div{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.3)}
+.stats .fig{display:block;font-size:34px}
+.stats span:last-child{font-size:14px;opacity:.85}
+</style>
+<header class="top"><h1>Trip medic pay</h1></header>
+<section class="band hero">
+  <div class="wrap hgrid">
+    <div>
+      <div class="mnav"><button id="prev" aria-label="Previous month">‹</button><span id="mlabel" aria-live="polite"></span><button id="next" aria-label="Next month">›</button></div>
+      <p class="k">Estimated net pay</p>
+      <p class="fig big" id="net"></p>
+      <div class="hrow"><span id="sub"></span><span id="payday"></span><span id="check" class="pill" hidden></span></div>
+      <button class="add" id="add">Log a trip</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<style>
+.main{display:grid;gap:36px}
+@media(min-width:880px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}}
+.note{background:var(--note);padding:10px 14px;border-radius:10px;margin-bottom:20px}
+.trip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;padding:14px 4px;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;min-height:0}
+.trip:active{background:var(--soft)}
+.tn{font-weight:600}
+.ta{font-family:var(--serif);font-size:20px;text-align:right;font-variant-numeric:tabular-nums}
+.tm,.tc{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.empty{padding:22px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.empty p+p{margin-top:4px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 14px;padding:9px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.ln .he{display:block;font-size:13px;color:var(--mute)}
+.ln .q{font-size:14px;color:var(--mute);text-align:right;white-space:nowrap}
+.ln .a{text-align:right;font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.ln.tot{font-weight:700;border-bottom:2px solid var(--ink)}
+.ln.netl{color:var(--teal);font-weight:700;font-size:19px;border-bottom:0}
+.chk{margin-top:24px;background:var(--soft);border-radius:14px;padding:16px}
+.chk p{margin-top:8px;font-size:15px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <p class="note" id="note" hidden></p>
+    <div class="main">
+      <div>
+        <h2 id="tripsT">Trips</h2>
+        <div id="trips"></div>
+      </div>
+      <div>
+        <h2>Payslip estimate</h2>
+        <div id="lines"></div>
+        <h3>Deductions</h3>
+        <div id="deds"></div>
+        <div class="chk">
+          <label for="slipNet">Net on your real payslip (נטו לתשלום)</label>
+          <input id="slipNet" inputmode="decimal" autocomplete="off" placeholder="e.g. 1600.25">
+          <p id="chkR" class="mute"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.soft{background:var(--soft)}
+.ytot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+@media(max-width:560px){.ytot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ytot .fig{display:block;font-size:clamp(24px,4vw,34px);font-variant-numeric:tabular-nums}
+.ytot span:last-child{font-size:14px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:3em minmax(0,1fr) 6.2em;gap:12px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:2px 8px;min-height:40px;text-align:left}
+.bar.on{background:var(--bg);font-weight:700}
+.tr{height:14px;background:var(--rule);border-radius:3px;overflow:hidden}
+.tr i{display:block;height:100%;background:var(--teal)}
+.bv{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="band soft">
+  <div class="wrap">
+    <h2 id="yT"></h2>
+    <div class="ytot" id="ytot"></div>
+    <div id="bars"></div>
+  </div>
+</section>
+
+<style>
+details summary{cursor:pointer;font-family:var(--serif);font-size:clamp(24px,4vw,30px);min-height:44px;display:flex;align-items:center}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px 18px}
+.sgrid label span{display:block;font-size:13px;font-weight:400}
+.foot{margin-top:22px;font-size:14px;color:var(--mute);max-width:70ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .sp{flex:1}
+.bk p{max-width:70ch}
+.bk .acts{margin-top:16px}
+.fileIn{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<section class="band">
+  <div class="wrap">
+    <details id="setD">
+      <summary>Pay rates and deductions</summary>
+      <p class="mute" style="margin:8px 0 4px;max-width:70ch">Taken from your November 2026 payslip. Changing a rate recalculates every month.</p>
+      <div id="sets"></div>
+      <p style="margin-top:20px"><button id="reset">Reset to payslip rates</button></p>
+    </details>
+  </div>
+</section>
+<section class="band soft bk">
+  <div class="wrap">
+    <h2>Backup</h2>
+    <p>Your trips are saved only on this phone. Removing the app from your home screen deletes them, so save a backup now and then to Files, iCloud Drive or a message to yourself.</p>
+    <p class="mute" id="lastB" style="margin-top:8px"></p>
+    <div class="acts">
+      <button class="pri" id="bkp">Save a backup</button>
+      <button id="rst">Restore from backup</button>
+      <input type="file" id="restoreF" class="fileIn" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+    </div>
+    <p class="foot">Estimates only. Deductions use 2026 National Insurance rates (reduced rate up to ₪7,703 a month), 2026 income tax brackets and ₪242 per credit point. Your real payslip is the final word.</p>
+  </div>
+</section>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(580px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#tf{padding:20px;display:grid;gap:14px}
+.g2,.g4{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:521px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.g2.one{grid-template-columns:minmax(0,1fr)}}
+.prev{font-size:15px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.danger{color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 26px rgba(0,0,0,.25);max-width:calc(100vw - 32px);z-index:5}
+#toast button{background:transparent;color:inherit;border-color:transparent;font-weight:700}
+</style>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form id="tf" novalidate>
+    <h2 id="dlgT" style="margin:0">Log a trip</h2>
+    <div class="g2 one">
+      <div><label for="tName">Trip or group</label><input id="tName" placeholder="e.g. 10th grade, Negev"></div>
+      <div><label for="tOrg">Organization</label><input id="tOrg" list="orgs" placeholder="e.g. school or mechina"></div>
+    </div>
+    <div class="g2">
+      <div><label for="tStart">First day</label><input id="tStart" type="date"></div>
+      <div><label for="tEnd">Last day</label><input id="tEnd" type="date"></div>
+    </div>
+    <div class="g4">
+      <div><label for="tDays">Work days</label><input id="tDays" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label for="tShab">Shabbat days</label><input id="tShab" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label for="tNights">Nights</label><input id="tNights" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label for="tOt">Overtime h</label><input id="tOt" type="number" inputmode="decimal" min="0" step="0.5"></div>
+    </div>
+    <div class="g2 one">
+      <div><label for="tExp">Expenses refunded, ₪</label><input id="tExp" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label for="tNotes">Notes</label><input id="tNotes" placeholder="Optional"></div>
+    </div>
+    <p class="prev" id="tPrev"></p>
+    <div class="acts">
+      <button type="button" id="tDel" class="danger" hidden>Delete</button>
+      <span class="sp"></span>
+      <button type="button" id="tCancel">Cancel</button>
+      <button type="submit" class="pri" id="tSave">Save trip</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="orgs"></datalist>
+<div id="toast" role="status" hidden><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
+
+<script>
+{
+const KEY='medicpay.v1';
+const DEF={day:335,travel:12,havraa:12,role:20,topup:41,shabPct:50,shabRole:10,night:85,ot:55,blLow:1.04,blHigh:7,hLow:3.23,hHigh:5.17,thr:7703,union:0.9,pension:0,points:5.25,pointVal:242,payday:9};
+const BR=[[7010,.10],[10060,.14],[19000,.20],[25100,.31],[46690,.35],[60130,.47],[Infinity,.50]];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const LINES=[
+ ['base','Base pay','שכר יסוד',t=>t.days,s=>s.day],
+ ['travel','Travel','נסיעות',t=>t.days,s=>s.travel],
+ ['havraa','Recovery pay','הבראה',t=>t.days,s=>s.havraa],
+ ['exp','Expenses refund','החזר הוצאות',t=>t.expenses,s=>1],
+ ['ot','Trip overtime','ש.נ. טיולים',t=>t.ot,s=>s.ot],
+ ['night','Night stay','שהיית לילה',t=>t.nights,s=>s.night],
+ ['role','Role supplement','תוספת תפקיד',t=>t.days,s=>s.role],
+ ['shabRole','Shabbat role supplement','תוספת תפקיד שבת',t=>t.shabbat,s=>s.shabRole],
+ ['shab','Shabbat','שבת',t=>t.shabbat,s=>s.day*s.shabPct/100],
+ ['topup','Daily top-up','השלמה ליומית',t=>t.days,s=>s.topup]
+];
+const SET=[
+ ['Paid per work day',[['day','Daily rate','שכר יסוד','₪'],['travel','Travel','נסיעות','₪'],['havraa','Recovery pay','הבראה','₪'],['role','Role supplement','תוספת תפקיד','₪'],['topup','Daily top-up','השלמה ליומית','₪']]],
+ ['Extras',[['shabPct','Shabbat extra, % of daily rate','שבת','%'],['shabRole','Shabbat role supplement','תוספת תפקיד שבת','₪'],['night','Night stay, per night','שהיית לילה','₪'],['ot','Overtime, per hour','ש.נ. טיולים','₪']]],
+ ['Deductions and tax',[['blLow','National Insurance, reduced rate','ביטוח לאומי','%'],['blHigh','National Insurance, full rate','ביטוח לאומי','%'],['hLow','Health tax, reduced rate','דמי בריאות','%'],['hHigh','Health tax, full rate','דמי בריאות','%'],['thr','Reduced rate applies up to','₪ a month','₪'],['union','Union fee','דמי חבר','%'],['pension','Pension, employee share','0 on your November payslip','%'],['points','Tax credit points','נקודות זיכוי',''],['pointVal','Credit point value','₪ a month','₪'],['payday','Payday','day of the next month','']]]
+];
+const F=['tName','tOrg','tStart','tEnd','tDays','tShab','tNights','tOt','tExp','tNotes'];
+const K=['name','org','start','end','days','shabbat','nights','ot','expenses','notes'];
+
+let S={...DEF},trips=[],slips={},lastBackup=0,editId=null,undoFn=null,tt=0;
+const pad=n=>String(n).padStart(2,'0');
+const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+let cur=ymNow();
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const fmt=x=>'₪'+r2(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0=x=>'₪'+Math.round(x).toLocaleString('en-US');
+const fq=v=>String(+(+v||0).toFixed(2));
+const num=v=>{const n=parseFloat(String(v??'').replace(/[₪,\s]/g,''));return isFinite(n)&&n>0?n:0};
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const mName=ym=>{const[y,m]=ym.split('-').map(Number);return MONTHS[m-1]+' '+y};
+const shiftYm=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+pad(m)};
+const pl=(n,w)=>fq(n)+' '+w+(+n===1?'':'s');
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
+
+function setNote(t){const n=$('note');n.textContent=t;n.hidden=!t}
+function cleanTrip(t){
+  if(!t||typeof t!=='object'||!okDate(t.start))return null;
+  const s=v=>typeof v==='string'?v.slice(0,200):'';
+  return{id:s(t.id)||newId(),name:s(t.name)||'Trip',org:s(t.org),start:t.start,end:okDate(t.end)?t.end:t.start,days:num(t.days),shabbat:num(t.shabbat),nights:num(t.nights),ot:num(t.ot),expenses:num(t.expenses),notes:s(t.notes),created:+t.created||Date.now(),updated:+t.updated||Date.now()};
+}
+function cleanSlips(o){const r={};if(o&&typeof o==='object')for(const[k,v]of Object.entries(o))if(/^\d{4}-\d{2}$/.test(k)&&v&&isFinite(+v.net))r[k]={net:r2(+v.net),updated:+v.updated||0};return r}
+function cleanSettings(o){const r={...DEF};if(o&&typeof o==='object')for(const k of Object.keys(DEF))if(isFinite(+o[k])&&+o[k]>=0)r[k]=+o[k];return r}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(d){trips=(Array.isArray(d.trips)?d.trips:[]).map(cleanTrip).filter(Boolean);slips=cleanSlips(d.slips);S=cleanSettings(d.S);lastBackup=+d.lastBackup||0}
+    localStorage.setItem(KEY+'.test','1');localStorage.removeItem(KEY+'.test');
+  }catch(_){setNote("This phone isn't letting the app save right now. Save a backup so you don't lose trips.")}
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify({v:1,trips,slips,S,lastBackup}))}
+  catch(_){setNote("Couldn't save that change on this phone. Save a backup so you don't lose trips.")}
+}
+
+function inMonth(ym){return trips.filter(t=>String(t.start||'').slice(0,7)===ym).sort((a,b)=>String(a.start).localeCompare(String(b.start)))}
+function lines(list){return LINES.map(([k,en,he,q,r])=>{const qty=list.reduce((a,t)=>a+num(q(t)),0),rate=r(S);return{k,en,he,qty,rate,amt:r2(qty*rate)}}).filter(l=>l.amt)}
+function tierTax(x){let t=0,p=0;for(const[c,r]of BR){if(x>p)t+=(Math.min(x,c)-p)*r;p=c}return t}
+function freeUpTo(){const cr=S.points*S.pointVal;let lo=0,hi=300000;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(tierTax(m)<=cr)lo=m;else hi=m}return lo}
+function calc(list){
+  const L=lines(list),gross=r2(L.reduce((a,l)=>a+l.amt,0)),exp=(L.find(l=>l.k==='exp')||{}).amt||0;
+  const two=(b,lo,hi)=>r2(Math.min(b,S.thr)*lo/100+Math.max(0,b-S.thr)*hi/100);
+  const taxable=Math.max(0,gross-exp);
+  const tax=Math.max(0,r2(tierTax(taxable)-S.points*S.pointVal));
+  const ded=[
+    ['National Insurance','ביטוח לאומי',two(gross,S.blLow,S.blHigh),gross>S.thr?S.blLow+'% / '+S.blHigh+'%':S.blLow+'%'],
+    ['Health tax','דמי בריאות',two(gross,S.hLow,S.hHigh),gross>S.thr?S.hLow+'% / '+S.hHigh+'%':S.hLow+'%'],
+    ['Union fee','דמי חבר',r2(gross*S.union/100),S.union+'%'],
+    ['Income tax',tax?'מס הכנסה':'Your credit points cover tax up to about '+fmt0(freeUpTo())+' a month',tax,'']
+  ];
+  if(S.pension>0)ded.push(['Pension','פנסיה',r2(taxable*S.pension/100),S.pension+'%']);
+  const total=r2(ded.reduce((a,d)=>a+d[2],0));
+  return{L,gross,ded,total,net:r2(gross-total)};
+}
+function tripGross(t){return r2(lines([t]).reduce((a,l)=>a+l.amt,0))}
+function range(a,b){
+  if(!a)return'';const A=pd(a),B=pd(b||a),m=d=>MONTHS[d.getMonth()].slice(0,3);
+  if(!b||a===b)return A.getDate()+' '+m(A);
+  if(A.getMonth()===B.getMonth()&&A.getFullYear()===B.getFullYear())return A.getDate()+'–'+B.getDate()+' '+m(B);
+  return A.getDate()+' '+m(A)+' – '+B.getDate()+' '+m(B);
+}
+function span(a,b){const A=pd(a),B=pd(b);if(!okDate(a)||!okDate(b)||B<A)return null;let n=0,s=0;for(const d=new Date(A);d<=B&&n<400;d.setDate(d.getDate()+1)){n++;if(d.getDay()===6)s++}return{n,s}}
+
+function render(){
+  const list=inMonth(cur),c=calc(list),sum=k=>list.reduce((a,t)=>a+num(t[k]),0),mi=+cur.slice(5)-1;
+  $('mlabel').textContent=mName(cur);
+  $('net').textContent=fmt(c.net);
+  $('stats').innerHTML=[['Work days',sum('days')],['Shabbat days',sum('shabbat')],['Nights',sum('nights')],['Overtime hours',sum('ot')]].map(([l,v])=>`<div><span class="fig">${esc(fq(v))}</span><span>${l}</span></div>`).join('');
+  $('sub').textContent=list.length?pl(list.length,'trip')+' logged':'No trips logged';
+  const nm=shiftYm(cur,1);
+  $('payday').textContent=list.length?'Paid around '+fq(S.payday)+' '+MONTHS[+nm.slice(5)-1].slice(0,3):'';
+  const sl=slips[cur],pill=$('check');
+  if(sl&&list.length){const d=r2(sl.net-c.net);pill.hidden=false;if(Math.abs(d)<0.01){pill.className='pill ok';pill.textContent='Matches your payslip'}else{pill.className='pill off';pill.textContent='Payslip '+fmt(Math.abs(d))+(d<0?' lower':' higher')+' than expected'}}else pill.hidden=true;
+
+  $('tripsT').textContent='Trips in '+MONTHS[mi];
+  $('trips').innerHTML=list.length?list.map(t=>{
+    const bits=[pl(num(t.days),'day')];
+    if(num(t.shabbat))bits.push(fq(t.shabbat)+' Shabbat');
+    if(num(t.nights))bits.push(pl(num(t.nights),'night'));
+    if(num(t.ot))bits.push(fq(t.ot)+' h overtime');
+    if(num(t.expenses))bits.push(fmt(num(t.expenses))+' expenses');
+    const meta=[t.org,range(t.start,t.end)].filter(Boolean).join(' · ');
+    return`<button class="trip" data-id="${esc(t.id)}"><span class="tn">${esc(t.name||'Trip')}</span><span class="ta">${esc(fmt(tripGross(t)))}</span><span class="tm">${esc(meta)}</span><span class="tc">${esc(bits.join(' · '))}${t.notes?' · '+esc(t.notes):''}</span></button>`;
+  }).join(''):`<div class="empty"><p>No trips in ${MONTHS[mi]} yet.</p><p class="mute">Log each trip when it ends and the month's pay adds up here.</p></div>`;
+
+  $('lines').innerHTML=c.L.length?c.L.map(l=>`<div class="ln"><span>${l.en}<span class="he" lang="he">${l.he}</span></span><span class="q">${l.k==='exp'?'':esc(fq(l.qty))+' × '+esc(fmt(l.rate))}</span><span class="a">${esc(fmt(l.amt))}</span></div>`).join('')+`<div class="ln tot"><span>Gross pay<span class="he" lang="he">סה״כ תשלומים</span></span><span></span><span class="a">${esc(fmt(c.gross))}</span></div>`:'<p class="mute" style="padding:10px 0;border-bottom:1px solid var(--rule)">Nothing to pay out this month yet.</p>';
+  $('deds').innerHTML=c.ded.map(([en,he,v,q])=>`<div class="ln"><span>${en}<span class="he"${/[א-ת]/.test(he)?' lang="he"':''}>${esc(he)}</span></span><span class="q">${esc(q)}</span><span class="a">${esc(fmt(v))}</span></div>`).join('')+`<div class="ln tot"><span>Total deductions</span><span></span><span class="a">${esc(fmt(c.total))}</span></div><div class="ln netl"><span>Net pay</span><span></span><span class="a">${esc(fmt(c.net))}</span></div>`;
+
+  const si=$('slipNet');
+  if(document.activeElement!==si)si.value=sl?String(sl.net):'';
+  $('chkR').textContent=sl?(Math.abs(r2(sl.net-c.net))<0.01?'Your payslip matches this estimate to the agora.':'Difference: '+fmt(r2(sl.net-c.net))+'. Check the work days, Shabbat days, nights and overtime hours for this month.'):'When the payslip arrives, type its net amount here to check it.';
+
+  const y=cur.slice(0,4);let tg=0,tn=0,td=0,tc=0;
+  const rows=MONTHS.map((n,i)=>{const ym=y+'-'+pad(i+1),l=inMonth(ym),cc=calc(l);tg+=cc.gross;tn+=cc.net;td+=l.reduce((a,t)=>a+num(t.days),0);tc+=l.length;return{ym,i,n:n.slice(0,3),net:cc.net}});
+  const mx=Math.max(1,...rows.map(r=>r.net));
+  $('yT').textContent=y+' so far';
+  $('ytot').innerHTML=[[fmt0(tg),'Gross'],[fmt0(tn),'Estimated net'],[fq(td),'Work days'],[String(tc),'Trips']].map(([v,l])=>`<div><span class="fig">${esc(v)}</span><span>${l}</span></div>`).join('');
+  $('bars').innerHTML=rows.map(r=>`<button class="bar${r.ym===cur?' on':''}" data-ym="${r.ym}" aria-label="${MONTHS[r.i]}: ${esc(fmt(r.net))}"><span>${r.n}</span><span class="tr"><i style="width:${(r.net/mx*100).toFixed(1)}%"></i></span><span class="bv">${r.net?esc(fmt0(r.net)):'–'}</span></button>`).join('');
+
+  $('orgs').innerHTML=[...new Set(trips.map(t=>t.org).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join('');
+  $('lastB').textContent=lastBackup?'Last backup: '+new Date(lastBackup).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):(trips.length?'No backup yet.':'');
+}
+
+function buildSettings(){
+  $('sets').innerHTML=SET.map(([g,items])=>`<h3>${g}</h3><div class="sgrid">${items.map(([k,en,he,u])=>`<div><label for="s_${k}">${en}${u?' ('+u+')':''}<span${/[א-ת]/.test(he)?' lang="he"':''}>${he}</span></label><input id="s_${k}" data-k="${k}" type="number" inputmode="decimal" min="0" step="any"></div>`).join('')}</div>`).join('');
+}
+function fillSettings(){document.querySelectorAll('#sets input[data-k]').forEach(el=>{if(document.activeElement!==el)el.value=S[el.dataset.k]})}
+
+function newId(){return't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function putTrip(t){const i=trips.findIndex(x=>x.id===t.id);if(i>=0)trips[i]=t;else trips.push(t);persist();render()}
+function delTrip(id){
+  const t=trips.find(x=>x.id===id);if(!t)return;
+  trips=trips.filter(x=>x.id!==id);persist();render();toast('Trip deleted',()=>putTrip(t));
+}
+function toast(msg,undo){
+  $('toastT').textContent=msg;undoFn=undo||null;$('toastU').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;undoFn=null},undo?7000:4000);
+}
+
+function readForm(){
+  const v=Object.fromEntries(F.map((id,i)=>[K[i],$(id).value]));
+  const start=okDate(v.start)?v.start:todayStr();let end=okDate(v.end)?v.end:start;if(end<start)end=start;
+  return{name:v.name.trim()||'Trip',org:v.org.trim(),start,end,days:num(v.days),shabbat:num(v.shabbat),nights:num(v.nights),ot:num(v.ot),expenses:num(v.expenses),notes:v.notes.trim()};
+}
+function preview(){$('tPrev').textContent='This trip pays '+fmt(tripGross(readForm()))+' before deductions.'}
+function autoFill(){
+  const s=$('tStart'),e=$('tEnd');
+  if(s.value&&(!e.value||e.value<s.value))e.value=s.value;
+  const r=span(s.value,e.value);
+  if(r){$('tDays').value=r.n;$('tShab').value=r.s;$('tNights').value=Math.max(0,r.n-1)}
+  preview();
+}
+function openForm(t){
+  editId=t?t.id:null;
+  $('dlgT').textContent=editId?'Edit trip':'Log a trip';
+  $('tDel').hidden=!editId;
+  const d=cur===ymNow()?todayStr():cur+'-01',sat=pd(d).getDay()===6?1:0;
+  const lastOrg=(trips.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0]||{}).org||'';
+  const v=t||{name:'',org:lastOrg,start:d,end:d,days:1,shabbat:sat,nights:0,ot:0,expenses:0,notes:''};
+  F.forEach((id,i)=>{$(id).value=v[K[i]]??''});
+  preview();
+  const dl=$('dlg');if(!dl.open){try{dl.showModal()}catch(_){dl.setAttribute('open','')}}
+}
+function closeForm(){const dl=$('dlg');try{dl.close()}catch(_){dl.removeAttribute('open')}editId=null}
+function go(ym){cur=ym;render()}
+
+async function backup(){
+  const json=JSON.stringify({app:'trip-medic-pay',v:1,exported:new Date().toISOString(),trips,slips,S},null,1);
+  const name='medic-pay-backup-'+todayStr()+'.json';
+  const file=new File([json],name,{type:'application/json'});
+  const done=()=>{lastBackup=Date.now();persist();render();toast('Backup saved')};
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Trip medic pay backup'});done();return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);done()}
+  catch(_){toast("Couldn't create the backup file on this device.")}
+}
+async function restore(f){
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||d.app!=='trip-medic-pay'||!Array.isArray(d.trips))throw 0;
+    const prev={trips,slips,S};
+    trips=d.trips.map(cleanTrip).filter(Boolean);slips=cleanSlips(d.slips);S=cleanSettings(d.S);
+    persist();fillSettings();
+    const ms=trips.map(t=>t.start.slice(0,7)).filter(m=>m<=ymNow()).sort();if(ms.length&&!inMonth(cur).length)cur=ms[ms.length-1];
+    render();
+    toast('Restored '+pl(trips.length,'trip'),()=>{trips=prev.trips;slips=prev.slips;S=prev.S;persist();fillSettings();render()});
+  }catch(_){toast("That file isn't a Trip medic pay backup.")}
+}
+
+$('prev').addEventListener('click',()=>go(shiftYm(cur,-1)));
+$('next').addEventListener('click',()=>go(shiftYm(cur,1)));
+$('add').addEventListener('click',()=>openForm(null));
+$('trips').addEventListener('click',e=>{const b=e.target.closest('.trip');if(b){const t=trips.find(x=>x.id===b.dataset.id);if(t)openForm(t)}});
+$('bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b){go(b.dataset.ym);window.scrollTo({top:0,behavior:'smooth'})}});
+$('tStart').addEventListener('change',autoFill);
+$('tEnd').addEventListener('change',autoFill);
+$('tf').addEventListener('input',e=>{if(e.target.id!=='tStart'&&e.target.id!=='tEnd')preview()});
+$('tCancel').addEventListener('click',closeForm);
+$('tDel').addEventListener('click',()=>{const id=editId;closeForm();delTrip(id)});
+$('tf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=readForm(),old=editId&&trips.find(x=>x.id===editId);
+  t.id=editId||newId();t.created=old&&old.created||Date.now();t.updated=Date.now();
+  closeForm();cur=t.start.slice(0,7);putTrip(t);toast(old?'Trip updated':'Trip saved');
+});
+$('toastU').addEventListener('click',()=>{const f=undoFn;$('toast').hidden=true;undoFn=null;if(f)f()});
+$('slipNet').addEventListener('change',e=>{
+  const raw=e.target.value.trim();
+  if(!raw){delete slips[cur];persist();render();return}
+  const v=parseFloat(raw.replace(/[₪,\s]/g,''));
+  if(!isFinite(v)){$('chkR').textContent='Type a number, like 1600.25.';return}
+  slips[cur]={net:r2(v),updated:Date.now()};persist();render();
+});
+$('sets').addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(!isFinite(v)||v<0)return;
+  S[k]=v;persist();render();
+});
+$('reset').addEventListener('click',()=>{const prev=S;S={...DEF};persist();fillSettings();render();toast('Rates reset to your November payslip',()=>{S=prev;persist();fillSettings();render()})});
+$('bkp').addEventListener('click',backup);
+$('rst').addEventListener('click',()=>$('restoreF').click());
+$('restoreF').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)restore(f)});
+
+load();
+if(trips.length&&!inMonth(cur).length){const ms=trips.map(t=>t.start.slice(0,7)).filter(m=>m<=ymNow()).sort();if(ms.length)cur=ms[ms.length-1]}
+buildSettings();fillSettings();render();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
